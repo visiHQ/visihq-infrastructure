@@ -2,8 +2,10 @@
 #
 # - maxmemory-policy noeviction: BullMQ requirement. The ElastiCache default
 #   (volatile-lru) can silently evict job keys.
-# - In-transit encryption is on (required for the AUTH token), so the backend must
-#   connect with TLS: REDIS_TLS=true (see src/config/redisConnection.config.ts).
+# - No in-transit encryption (TLS) and therefore no AUTH token: the backend connects
+#   over plain TCP, as it does to a local Redis. Access is limited by the private
+#   subnets (no internet route) and the redis security group (port 6379 from the app
+#   instance only). At-rest encryption stays on.
 # - Single node, no replica: the queues are rebuildable and this keeps cost down.
 
 terraform {
@@ -11,15 +13,7 @@ terraform {
     aws = {
       source = "hashicorp/aws"
     }
-    random = {
-      source = "hashicorp/random"
-    }
   }
-}
-
-resource "random_password" "auth_token" {
-  length  = 48
-  special = false # ElastiCache AUTH tokens reject several special characters
 }
 
 resource "aws_elasticache_subnet_group" "this" {
@@ -59,8 +53,7 @@ resource "aws_elasticache_replication_group" "this" {
   multi_az_enabled           = false
 
   at_rest_encryption_enabled = true
-  transit_encryption_enabled = true
-  auth_token                 = random_password.auth_token.result
+  transit_encryption_enabled = false # backend connects without TLS; AUTH needs TLS, so none
 
   snapshot_retention_limit = var.snapshot_retention_days
   snapshot_window          = "18:00-19:00"         # 23:30-00:30 IST

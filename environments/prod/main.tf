@@ -49,6 +49,7 @@ module "rds" {
   engine_major_version     = var.db_engine_major_version
   db_name                  = var.db_name
   master_username          = var.db_master_username
+  master_password          = var.db_master_password
   snapshot_identifier      = var.db_snapshot_identifier
   allocated_storage_gb     = var.db_allocated_storage_gb
   max_allocated_storage_gb = var.db_max_allocated_storage_gb
@@ -129,7 +130,6 @@ module "parameter_store" {
   plain_parameters = {
     REDIS_HOST             = module.elasticache.primary_endpoint
     REDIS_PORT             = tostring(module.elasticache.port)
-    REDIS_TLS              = "true"
     DB_HOST                = module.rds.address
     DB_PORT                = tostring(module.rds.port)
     DB_NAME                = var.db_name
@@ -141,9 +141,8 @@ module "parameter_store" {
     EC2_PUBLIC_IP          = module.ec2.public_ip
   }
 
-  secure_parameter_names = ["DATABASE_URL", "REDIS_PASSWORD"]
+  secure_parameter_names = ["DATABASE_URL"]
   secure_parameters = {
-    DATABASE_URL   = module.rds.database_url
-    REDIS_PASSWORD = module.elasticache.auth_token
+    DATABASE_URL = module.rds.database_url
   }
 }

@@ -10,9 +10,9 @@ availability_zones = ["us-west-2a", "us-west-2b"] # public + private A in the fi
 admin_ingress_cidrs = ["0.0.0.0/0"]
 ssh_ingress_cidrs   = []
 
-instance_type       = "t3.medium"
-root_volume_size_gb = 40
-key_name            = "visihq-dev" # existing key pair used by server.sh (visihq-dev.pem)
+instance_type       = "t3.large" # 2 vCPU, 8 GB RAM; Ubuntu 24.04 AMI is set in modules/ec2
+root_volume_size_gb = 50
+key_name            = "visihq" # key pair must exist in us-west-2 before apply (visihq.pem)
 
 # Set at cutover to the current production IP's allocation ID (eipalloc-...).
 existing_eip_allocation_id = null
@@ -23,6 +23,7 @@ db_instance_class       = "db.t3.medium" # 2 vCPU, 4 GB RAM; storage type is gp3
 db_engine_version       = "16"
 db_engine_major_version = "16"
 # From backend .env.production DATABASE_URL; confirm against SSM /visihq/prod/backend/DATABASE_URL.
+# db_master_password is a secret: set it in secrets.auto.tfvars (gitignored), not here.
 db_name                     = "postgres"
 db_master_username          = "postgres"
 db_allocated_storage_gb     = 100

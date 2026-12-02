@@ -103,3 +103,7 @@ rm -f "$CW_DEB"
 
 touch /var/lib/visihq-bootstrap-done
 echo "=== VisiHQ bootstrap finished $(date -Is)"
+
+
+
+# test check 

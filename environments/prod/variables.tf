@@ -109,6 +109,14 @@ variable "db_master_username" {
   type = string
 }
 
+# No default and not in terraform.tfvars: set it in environments/prod/secrets.auto.tfvars
+# (gitignored) locally, and from the DB_MASTER_PASSWORD secret in GitHub Actions.
+variable "db_master_password" {
+  description = "RDS master password. 8-128 characters; RDS rejects /, @, \" and spaces."
+  type        = string
+  sensitive   = true
+}
+
 variable "db_snapshot_identifier" {
   description = "Snapshot of the current production DB to restore from. Null = empty DB."
   type        = string

@@ -1,8 +1,9 @@
 # PostgreSQL in the private subnets. Single-AZ by default to keep cost down.
 #
-# Password: generated here and kept in Terraform state (encrypted, versioned S3 bucket).
-# RDS-managed Secrets Manager passwords were avoided on purpose: they rotate every 7 days,
-# which would silently break the static DATABASE_URL the backend reads from SSM.
+# Password: supplied by you (var.master_password), never committed. Terraform still keeps
+# it in state (encrypted, versioned S3 bucket). RDS-managed Secrets Manager passwords were
+# avoided on purpose: they rotate every 7 days, which would silently break the static
+# DATABASE_URL the backend reads from SSM.
 #
 # Cutover: set snapshot_identifier to a snapshot of the current production database and
 # the instance is restored from it (see docs/cutover-runbook.md).
@@ -12,17 +13,7 @@ terraform {
     aws = {
       source = "hashicorp/aws"
     }
-    random = {
-      source = "hashicorp/random"
-    }
   }
-}
-
-resource "random_password" "master" {
-  length  = 32
-  special = true
-  # URL-safe only, so the password can go into DATABASE_URL without percent-encoding.
-  override_special = "-_"
 }
 
 resource "aws_db_subnet_group" "this" {
@@ -64,7 +55,7 @@ resource "aws_db_instance" "this" {
   snapshot_identifier = var.snapshot_identifier
   db_name             = var.snapshot_identifier == null && var.db_name != "postgres" ? var.db_name : null
   username            = var.snapshot_identifier == null ? var.master_username : null
-  password            = random_password.master.result
+  password            = var.master_password
 
   allocated_storage     = var.allocated_storage_gb
   max_allocated_storage = var.max_allocated_storage_gb

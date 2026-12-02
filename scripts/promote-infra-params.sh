@@ -24,7 +24,7 @@ APPLY=0
 [ "${1:-}" = "--apply" ] && APPLY=1
 
 # key:type
-KEYS="DATABASE_URL:SecureString REDIS_PASSWORD:SecureString REDIS_HOST:String REDIS_PORT:String REDIS_TLS:String"
+KEYS="DATABASE_URL:SecureString REDIS_HOST:String REDIS_PORT:String"
 
 echo "Promote $SRC -> $DST ($AWS_REGION)$([ $APPLY = 1 ] || echo ' [dry run]')"
 

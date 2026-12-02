@@ -38,6 +38,17 @@ variable "master_username" {
   type        = string
 }
 
+variable "master_password" {
+  description = "Master password. 8-128 characters; RDS rejects /, @, \" and spaces."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.master_password) >= 8 && length(var.master_password) <= 128 && !can(regex("[/@\" ]", var.master_password))
+    error_message = "The RDS master password must be 8-128 characters and must not contain /, @, \" or a space."
+  }
+}
+
 variable "snapshot_identifier" {
   description = "Snapshot ID or ARN to restore from. Null = new empty database."
   type        = string

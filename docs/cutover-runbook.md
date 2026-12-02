@@ -25,8 +25,9 @@ Expected downtime: roughly 20–45 minutes, mostly the RDS snapshot + restore.
    ```
    The Terraform bucket policy only has the deny-non-TLS statement. If the live policy has
    more, add those statements to `modules/s3` first.
-3. Merge the backend change that adds `REDIS_TLS` (src/config/redisConnection.config.ts)
-   and deploy it to the current server. It is a no-op while `REDIS_TLS` is unset.
+3. Redis runs without TLS or a password, so no backend change is needed. Make sure
+   `REDIS_PASSWORD` is not set in the backend's SSM path for the new stack: Redis has no
+   password, and ioredis logs a warning on every connection when one is supplied.
 
 ## 1. Build the new stack (no impact on production)
 
@@ -57,7 +58,7 @@ Then prepare the instance (via `aws ssm start-session --target <instance-id>`):
    or temporarily point the `Host 16.4.138.19` entry in `~/.ssh/config` (README) at the
    new instance ID. For config, backend `server.sh` honours `SSM_PATH`: copy
    `/visihq/prod/backend/*` to `/visihq/rehearsal/backend/*`, overwrite `DATABASE_URL`,
-   `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_TLS` there with the values from
+   `REDIS_HOST`, `REDIS_PORT` there with the values from
    `/visihq/prod/infra/*`, and deploy with `SSM_PATH=/visihq/rehearsal/backend ./server.sh`.
    Careful: a rehearsal on a copy of production data uses the real API keys and SMTP, so
    the prompt-changes scheduler and emails are live. Keep the rehearsal short, and

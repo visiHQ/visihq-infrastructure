@@ -5,6 +5,8 @@
 # Repository variables (Settings -> Secrets and variables -> Actions -> Variables):
 #   AWS_PLAN_ROLE_ARN   from `terraform output github_plan_role_arn`  (bootstrap)
 #   AWS_APPLY_ROLE_ARN  from `terraform output github_apply_role_arn` (bootstrap)
+# Repository secret:
+#   DB_MASTER_PASSWORD  RDS master password (same value as your local secrets.auto.tfvars)
 
 name: terraform
 
@@ -37,6 +39,8 @@ env:
   TF_DIR: environments/prod
   TF_IN_AUTOMATION: "true"
   AWS_REGION: us-west-2
+  # RDS master password (repository secret DB_MASTER_PASSWORD). Plan and apply need it.
+  TF_VAR_db_master_password: ${{ secrets.DB_MASTER_PASSWORD }}
 
 jobs:
   plan:

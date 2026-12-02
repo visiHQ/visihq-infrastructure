@@ -27,7 +27,7 @@ Users ─> visihq.ai (Elastic IP) ─> EC2 (public subnet, ap-south-1a)
 | `modules/iam` | EC2 role: SSM Session Manager, CloudWatch agent, S3 on the app prefix |
 | `modules/ec2` | Ubuntu 24.04 instance, encrypted gp3, IMDSv2, Elastic IP (new or existing) |
 | `modules/rds` | PostgreSQL, private, encrypted, PITR, optional restore from snapshot |
-| `modules/elasticache` | Redis with `noeviction` (BullMQ), TLS + AUTH |
+| `modules/elasticache` | Redis with `noeviction` (BullMQ), private, no TLS/AUTH (app SG only) |
 | `modules/s3` | Creates the AI artifacts bucket: TLS-only, private, encrypted |
 | `modules/parameter-store` | Publishes endpoints/passwords to `/visihq/prod/infra/*` |
 | `modules/cloudwatch` | Alarms, log groups, CloudWatch agent config, SNS email, AWS Budget |
@@ -41,9 +41,12 @@ Users ─> visihq.ai (Elastic IP) ─> EC2 (public subnet, ap-south-1a)
 
 - Third-party API keys and app config stay in SSM `/visihq/prod/backend` (managed by the
   backend's `scripts/env-to-ssm-json.mjs`), never in Terraform.
-- Terraform generates the RDS master password and the Redis AUTH token. They are stored
-  in Terraform state (encrypted, versioned, private S3 bucket) and in SSM SecureStrings
-  under `/visihq/prod/infra`. Anyone with access to the state bucket can read them.
+- The RDS master password is set by you, never committed: locally in
+  `environments/prod/secrets.auto.tfvars` (gitignored) as `db_master_password = "..."`,
+  and in GitHub as the repository secret `DB_MASTER_PASSWORD`. Terraform keeps it in
+  state (encrypted, versioned, private S3 bucket) and writes `DATABASE_URL` to an SSM
+  SecureString under `/visihq/prod/infra`. Anyone with access to the state bucket can read it.
+- Redis has no password (no TLS); it is reachable only from the app instance.
 - No `.pem`, `.env` or secret `.tfvars` files belong in this repo (see `.gitignore`).
 
 ## First-time setup
@@ -117,3 +120,7 @@ aws ssm start-session --target <instance-id> \
 
 Dockerfiles, ECR, GitHub Actions build/deploy, `stop_grace_period` matching PM2's
 `kill_timeout` values, logs to stdout, a release step that runs `prisma migrate deploy`.
+
+
+
+<!-- test for checking -->
