@@ -1,0 +1,24 @@
+# Terraform working files and state (state lives in S3; never commit it)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Keep .terraform.lock.hcl committed: it pins provider versions for everyone.
+
+# Secrets must never land in this repo
+*.pem
+*.key
+.env
+.env.*
+*.secret.tfvars
+secrets.auto.tfvars
