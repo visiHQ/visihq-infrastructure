@@ -109,6 +109,10 @@ data "aws_iam_openid_connect_provider" "github" {
 
 locals {
   github_oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
+
+  # Repository part of the GitHub OIDC "sub" claim. Default format: owner/repo. This org
+  # uses the ID format (owner@owner_id/repo@repo_id); CloudTrail shows the exact value.
+  github_sub_repo = coalesce(var.github_oidc_sub_repository, var.github_repository)
 }
 
 # Plan role: pull requests and pushes to main. Read-only on AWS, read/write on state
@@ -129,8 +133,8 @@ data "aws_iam_policy_document" "plan_trust" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repository}:pull_request",
-        "repo:${var.github_repository}:ref:refs/heads/main",
+        "repo:${local.github_sub_repo}:pull_request",
+        "repo:${local.github_sub_repo}:ref:refs/heads/main",
       ]
     }
   }
@@ -179,7 +183,7 @@ data "aws_iam_policy_document" "apply_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:environment:${var.prod_environment_name}"]
+      values   = ["repo:${local.github_sub_repo}:environment:${var.prod_environment_name}"]
     }
   }
 }
